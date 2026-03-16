@@ -6,7 +6,7 @@ import '../../common/app_helper.dart';
 import '../bloc/base_cubit.dart';
 
 abstract class BaseStatefulWidget extends StatefulWidget {
-  const BaseStatefulWidget({Key? key}) : super(key: key);
+  const BaseStatefulWidget({super.key});
 }
 
 abstract class BaseStatefulWidgetState<B extends BaseCubit<dynamic>,

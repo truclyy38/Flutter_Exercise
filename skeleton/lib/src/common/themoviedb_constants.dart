@@ -1,12 +1,18 @@
+import 'secret_config.dart';
+
 /// TheMovieDB API Constants
 /// API Documentation: https://developer.themoviedb.org/docs/getting-started
+/// Secrets (apiKey, readAccessToken, accountId) are loaded at runtime from
+/// assets/config/secret.json via [SecretConfig].
 abstract class TheMovieDBConstants {
   // API Configuration
   static const String apiBaseUrl = 'https://api.themoviedb.org/3';
   static const String imageBaseUrl = 'https://image.tmdb.org/t/p';
-  
-  // API Key
-  static const String apiKey = 'xxxxxxxx'; // Replace with your actual API key
+
+  // Secrets — resolved at runtime from secret.json
+  static String get apiKey => SecretConfig.apiKey;
+  static String get apiReadAccessToken => SecretConfig.readAccessToken;
+  static String get accountId => SecretConfig.accountId;
 
   // API Endpoints
   static const String movieNowPlaying = '/movie/now_playing';
@@ -14,6 +20,7 @@ abstract class TheMovieDBConstants {
   static const String movieTopRated = '/movie/top_rated';
   static const String movieUpcoming = '/movie/upcoming';
   static const String movieDetails = '/movie';
+  static String get accountLists => '/account/${SecretConfig.accountId}/lists';
 
   // Query Parameters
   static const String paramApiKey = 'api_key';

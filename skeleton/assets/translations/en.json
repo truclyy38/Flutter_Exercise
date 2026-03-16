@@ -13,7 +13,8 @@
         "camera": "Camera"
     },
     "search": {
-        "hint": "Tìm theo Thiết bị / Vị trí"
+        "hint": "Tìm theo Thiết bị / Vị trí",
+        "hint_movie": "Search movies..."
     },
     "login": {
         "login": "login",
@@ -26,6 +27,8 @@
     },
     "movies": {
         "title": "Movies",
+        "greeting": "What do you want to watch today?",
+        "section_popular": "Most Popular",
         "now_playing": "Now Playing",
         "popular": "Popular",
         "top_rated": "Top Rated",
@@ -33,7 +36,16 @@
         "unknown": "Unknown",
         "error_loading": "Error loading movies",
         "retry": "Retry",
-        "no_movies_found": "No movies found"
+        "no_movies_found": "No movies found",
+        "detail_overview": "Overview",
+        "detail_top_cast": "Top Cast",
+        "detail_released": "Released",
+        "detail_status": "Status",
+        "detail_votes": "votes",
+        "detail_no_overview": "No overview available.",
+        "detail_error": "Failed to load movie details",
+        "detail_recommendations": "Recommendations",
+        "detail_categories": "Categories"
     },
     "tv_shows": {
         "title": "TV Shows",
@@ -43,5 +55,13 @@
         "top_rated": "Top Rated",
         "coming_soon": "TV Shows will be displayed here",
         "connect_api": "Connect to TMDB API to fetch TV shows"
+    },
+    "onboard": {
+        "brand": "THE MOVIE DB",
+        "title_regular": "All about",
+        "title_bold": "films, series, anime",
+        "title_suffix": "and much more",
+        "subtitle": "Discover information about movies, series, anime and so much more.",
+        "button": "Get Started"
     }
 }

@@ -6,8 +6,7 @@ class CircularCheckbox extends StatelessWidget {
   final bool? value;
   final ValueChanged<bool?>? onChanged;
   const CircularCheckbox(
-      {Key? key, required this.value, required this.onChanged})
-      : super(key: key);
+      {super.key, required this.value, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +14,7 @@ class CircularCheckbox extends StatelessWidget {
         activeColor: Colors.transparent,
         checkColor: AppColors.complete,
         shape: const CircleBorder(),
-        side: MaterialStateBorderSide.resolveWith(
+        side: WidgetStateBorderSide.resolveWith(
           (states) => BorderSide(
               width: 1.0,
               color: value == true ? AppColors.complete : AppColors.neutral50),

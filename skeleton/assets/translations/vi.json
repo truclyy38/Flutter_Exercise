@@ -15,7 +15,8 @@
         "confirm": "Xác nhận"
     },
     "search": {
-        "hint": "Tìm theo Thiết bị / Vị trí"
+        "hint": "Tìm theo Thiết bị / Vị trí",
+        "hint_movie": "Tìm kiếm phim..."
     },
     "login": {
         "login": "Đăng nhập",
@@ -28,6 +29,8 @@
     },
     "movies": {
         "title": "Phim",
+        "greeting": "Bạn muốn xem gì hôm nay?",
+        "section_popular": "Phổ biến nhất",
         "now_playing": "Đang Chiếu",
         "popular": "Phổ Biến",
         "top_rated": "Đánh Giá Cao",
@@ -35,7 +38,16 @@
         "unknown": "Không rõ",
         "error_loading": "Lỗi tải phim",
         "retry": "Thử lại",
-        "no_movies_found": "Không tìm thấy phim"
+        "no_movies_found": "Không tìm thấy phim",
+        "detail_overview": "Nội dung",
+        "detail_top_cast": "Diễn viên",
+        "detail_released": "Phát hành",
+        "detail_status": "Trạng thái",
+        "detail_votes": "lượt đánh giá",
+        "detail_no_overview": "Chưa có mô tả.",
+        "detail_error": "Không thể tải chi tiết phim",
+        "detail_recommendations": "Gợi ý",
+        "detail_categories": "Thể loại"
     },
     "tv_shows": {
         "title": "Chương Trình TV",
@@ -45,5 +57,13 @@
         "top_rated": "Đánh Giá Cao",
         "coming_soon": "Chương trình TV sẽ hiển thị ở đây",
         "connect_api": "Kết nối TMDB API để tải chương trình TV"
+    },
+    "onboard": {
+        "brand": "THE MOVIE DB",
+        "title_regular": "Tất cả về",
+        "title_bold": "phim, series, anime",
+        "title_suffix": "và hơn thế nữa",
+        "subtitle": "Khám phá thông tin về phim ảnh, series, anime và nhiều nội dung hơn nữa.",
+        "button": "Bắt Đầu"
     }
 }

@@ -152,8 +152,8 @@ class CustomButton extends StatelessWidget {
 
 class DotsLoading extends StatefulWidget {
   const DotsLoading({
-    Key? key,
-  }) : super(key: key);
+    super.key,
+  });
 
   @override
   State<DotsLoading> createState() => _DotsLoadingState();
@@ -262,10 +262,10 @@ class _Dot extends StatelessWidget {
   final double? radius;
 
   const _Dot({
-    Key? key,
+    super.key,
     @required this.color,
     @required this.radius,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
