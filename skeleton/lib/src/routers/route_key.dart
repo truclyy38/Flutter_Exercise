@@ -1,5 +1,6 @@
 class RouteKey {
   static const String root = '/';
+  static const String onboard = '/onboard';
   static const String login = '/login';
   static const String loading = '/loading';
   static const String home = '/home';

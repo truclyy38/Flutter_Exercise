@@ -13,17 +13,17 @@ class SkeletonLoading extends StatefulWidget {
   final Duration? duration;
 
   const SkeletonLoading({
-    Key? key,
+    super.key,
     required this.child,
     required this.gradient,
     this.direction = SkeletonDirection.ltr,
     this.loop = 0,
     this.enabled = true,
     this.duration,
-  }) : super(key: key);
+  });
 
   SkeletonLoading.instance({
-    Key? key,
+    super.key,
     required Color color,
     required Color highLightColor,
     this.direction = SkeletonDirection.ltr,
@@ -48,8 +48,7 @@ class SkeletonLoading extends StatefulWidget {
           ],
         ),
         enabled = true,
-        loop = 0,
-        super(key: key);
+        loop = 0;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -151,11 +150,11 @@ class _Skeleton extends SingleChildRenderObjectWidget {
   final Gradient gradient;
 
   const _Skeleton({
-    Widget? child,
+    super.child,
     required this.percent,
     required this.direction,
     required this.gradient,
-  }) : super(child: child);
+  });
 
   @override
   _SkeletonFilter createRenderObject(BuildContext context) {

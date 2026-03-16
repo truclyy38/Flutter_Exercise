@@ -19,7 +19,7 @@ class SearchInput extends StatefulWidget {
   final FocusNode? focusNode;
 
   const SearchInput({
-    Key? key,
+    super.key,
     this.width,
     this.height,
     this.hintText,
@@ -29,7 +29,7 @@ class SearchInput extends StatefulWidget {
     this.initialValue,
     this.controller,
     this.focusNode,
-  }) : super(key: key);
+  });
 
   @override
   SearchInputState createState() => SearchInputState();

@@ -16,8 +16,7 @@ abstract class Failure extends Equatable {
 
 // General failures
 class GenericFailure extends Failure {
-  const GenericFailure(String errorCode, String message)
-      : super(errorCode, message);
+  const GenericFailure(super.errorCode, super.message);
 }
 
 class ApiFailure extends Failure {

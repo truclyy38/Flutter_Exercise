@@ -6,7 +6,7 @@ import '../../common/app_helper.dart';
 import '../../theme/colors_theme.dart';
 
 class TextFieldWithDateTimeFilter extends StatefulWidget {
-  TextFieldWithDateTimeFilter(
+  const TextFieldWithDateTimeFilter(
       {super.key,
         required this.text,
         this.hint,

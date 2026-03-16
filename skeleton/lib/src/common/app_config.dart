@@ -5,6 +5,7 @@ import 'package:global_configs/global_configs.dart';
 
 import '../app_dependency.dart';
 import 'constants.dart';
+import 'secret_config.dart';
 
 class AppConfig {
   String environment = const String.fromEnvironment('ENV');
@@ -20,6 +21,7 @@ class AppConfig {
         ? await GlobalConfigs().loadJsonFromdir('assets/config/server_dev.json')
         : await GlobalConfigs()
             .loadJsonFromdir('assets/config/server_prod.json');
+    await SecretConfig.load();
   }
 
   void configBannerEnv() {

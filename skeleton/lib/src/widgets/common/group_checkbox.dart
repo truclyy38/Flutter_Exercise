@@ -53,11 +53,10 @@ class GroupCheckBoxField extends StatelessWidget {
 
 class GroupCheckBox extends StatefulWidget {
   const GroupCheckBox(
-      {Key? key,
+      {super.key,
       required this.list,
       required this.onSelected,
-      required this.initValue})
-      : super(key: key);
+      required this.initValue});
   final void Function(bool value) onSelected;
   final int initValue;
   @override

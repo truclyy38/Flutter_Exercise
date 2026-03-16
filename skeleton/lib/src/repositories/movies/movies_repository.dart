@@ -1,5 +1,6 @@
 import '../../common/themoviedb_constants.dart';
 import '../../models/service/movie/movies_response.dart';
+import '../../models/view/movie/movie_detail_view_model.dart';
 
 /// Repository interface for movies data
 abstract class MoviesRepository {
@@ -31,6 +32,12 @@ abstract class MoviesRepository {
   /// Get upcoming movies
   Future<MoviesResponse> getUpcomingMovies({
     int page = 1,
+    String language = 'en-US',
+  });
+
+  /// Get full movie detail (detail + cast) combined into a ViewModel
+  Future<MovieDetailViewModel> getMovieDetailWithCast(
+    int movieId, {
     String language = 'en-US',
   });
 }

@@ -19,7 +19,7 @@ class FlutterActionButton extends StatefulWidget {
   final bool isCheckButton;
 
   const FlutterActionButton({
-    Key? key,
+    super.key,
     this.child,
     this.expandedChild,
     this.backgroundColor,
@@ -31,7 +31,7 @@ class FlutterActionButton extends StatefulWidget {
     this.invokeAfterClosing = false,
     this.isCheckButton = true,
     this.animationDuration = const Duration(milliseconds: 300),
-  }) : super(key: key);
+  });
 
   @override
   SpeedDialState createState() => SpeedDialState();
@@ -129,7 +129,7 @@ class SpeedDialState extends State<FlutterActionButton>
               onTap: _close,
               child: AnimatedBuilder(
                 animation: animation,
-                builder: (_, __) => Container(
+                builder: (_, _) => Container(
                   color: overlayBackgroundColorTween.lerp(animation.value),
                 ),
               ),

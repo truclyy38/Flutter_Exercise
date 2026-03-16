@@ -5,11 +5,19 @@ import 'package:iconsax/iconsax.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../bloc/movies/movies_cubit.dart';
+import '../../bloc/movies/popular_movies_cubit.dart';
 import '../../common/app_localizations.dart';
 import '../../bloc/movies/movies_state.dart';
 import '../../common/themoviedb_constants.dart';
 import '../../models/view/movie/movie_view_model.dart';
-import '../../theme/colors_theme.dart';
+import 'movie_detail_page.dart';
+
+// ── design tokens ────────────────────────────────────────────────
+const _kGradientTop = Color(0xFF7C3AED);
+const _kGradientBot = Color(0xFF0F0E1E);
+const _kCardBg = Color(0xFF1C1A2E);
+const _kSearchBg = Color(0xFF1C1A2E);
+const _kPill = Color(0xFFE91E8C);
 
 class MoviesPage extends StatefulWidget {
   const MoviesPage({super.key});
@@ -19,301 +27,298 @@ class MoviesPage extends StatefulWidget {
 }
 
 class _MoviesPageState extends State<MoviesPage> {
-  late ScrollController _scrollController;
+  MovieCategory _selectedCategory = MovieCategory.nowPlaying;
 
   @override
   void initState() {
     super.initState();
-    _scrollController = ScrollController();
-    _scrollController.addListener(_onScroll);
-
-    // Load initial movies
     context.read<MoviesCubit>().loadNowPlayingMovies();
-  }
-
-  @override
-  void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (_scrollController.position.pixels ==
-        _scrollController.position.maxScrollExtent) {
-      // Load more movies when scrolled to bottom
-      context.read<MoviesCubit>().loadMoreMovies();
-    }
+    context.read<PopularMoviesCubit>().loadPopularMovies();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(tr('movies.title')),
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Iconsax.search_normal),
-            onPressed: () {
-              // TODO: Implement search
-            },
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: [0.0, 0.55, 1.0],
+            colors: [_kGradientTop, Color(0xFF2E0072), _kGradientBot],
           ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Categories tabs
-          Container(
-            height: 50,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: MovieCategory.values
-                  .asMap()
-                  .entries
-                  .expand((entry) => [
-                        _buildCategoryChip(entry.value, entry.key == 0),
-                        if (entry.key < MovieCategory.values.length - 1)
-                          const SizedBox(width: 8),
-                      ])
-                  .toList(),
-            ),
-          ),
-          const SizedBox(height: 16),
-          // Movies grid
-          Expanded(
-            child: BlocBuilder<MoviesCubit, MoviesState>(
-              builder: (context, state) {
-                return state.maybeWhen(
-                  loading: () => _buildLoadingShimmer(),
-                  loaded: (movies, currentPage, totalPages, hasMorePages) {
-                    return _buildMoviesGrid(movies, isLoadingMore: false);
-                  },
-                  paginationLoading: (previousMovies, currentPage) {
-                    return _buildMoviesGrid(previousMovies, isLoadingMore: true);
-                  },
-                  error: (message) => _buildErrorWidget(message),
-                  orElse: () => _buildEmptyWidget(),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCategoryChip(MovieCategory category, bool isSelected) {
-    return FilterChip(
-      label: Text(tr(category.localizationKey)),
-      selected: isSelected,
-      onSelected: (selected) {
-        context.read<MoviesCubit>().loadMoviesByCategory(category);
-      },
-      selectedColor: AppColors.ceriseColor,
-      backgroundColor: AppColors.neutral10,
-      labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.neutral70,
-      ),
-    );
-  }
-
-  Widget _buildMoviesGrid(List<MovieViewModel> movies, {bool isLoadingMore = false}) {
-    return Stack(
-      children: [
-        GridView.builder(
-          controller: _scrollController,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 0.6,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 16,
-          ),
-          itemCount: movies.length,
-          itemBuilder: (context, index) {
-            final movie = movies[index];
-            return _buildMovieCard(movie);
-          },
         ),
-        // Loading indicator for pagination
-        if (isLoadingMore)
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              color: AppColors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              child: const Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColors.ceriseColor,
-                  ),
-                ),
-              ),
+        child: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(),
+                const SizedBox(height: 28),
+                _buildSectionTitle(tr('movies.section_popular')),
+                const SizedBox(height: 16),
+                _buildPopularSection(),
+                const SizedBox(height: 32),
+              ],
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 
-  Widget _buildMovieCard(MovieViewModel movie) {
-    return Column(
+  // ── header content ─────────────────────────────────────────────
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildGreetingRow(),
+          const SizedBox(height: 18),
+          _buildSearchBar(),
+          const SizedBox(height: 18),
+          _buildCategoryTabs(),
+          const SizedBox(height: 20),
+          _buildFeaturedSection(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGreetingRow() {
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: movie.posterPath != null
-                ? CachedNetworkImage(
-                    imageUrl: movie.getPosterUrl(size: 'w342')!,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      color: AppColors.neutral10,
-                      child: const Center(
-                        child: CircularProgressIndicator(),
-                      ),
-                    ),
-                    errorWidget: (context, url, error) => Container(
-                      color: AppColors.neutral10,
-                      child: const Icon(Iconsax.image),
-                    ),
-                  )
-                : Container(
-                    color: AppColors.neutral10,
-                    child: const Icon(Iconsax.image),
-                  ),
+          child: Text(
+            tr('movies.greeting'),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              height: 1.35,
+            ),
           ),
         ),
-        const SizedBox(height: 8),
-        // Title
-        Text(
-          movie.title ?? tr('movies.unknown'),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-        ),
-        const SizedBox(height: 4),
-        // Rating
-        Row(
-          children: [
-            const Icon(
-              Iconsax.star1,
-              size: 14,
-              color: AppColors.ceriseColor,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              '${movie.voteAverage.toStringAsFixed(1)}/10',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppColors.neutral50,
-                  ),
-            ),
-          ],
+        const SizedBox(width: 12),
+        CircleAvatar(
+          radius: 22,
+          backgroundColor: Colors.white24,
+          child: const Icon(Iconsax.user, color: Colors.white, size: 22),
         ),
       ],
     );
   }
 
-  Widget _buildLoadingShimmer() {
-    return GridView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.6,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 16,
+  Widget _buildSearchBar() {
+    return Container(
+      height: 48,
+      decoration: BoxDecoration(
+        color: _kSearchBg,
+        borderRadius: BorderRadius.circular(14),
       ),
-      itemCount: 6,
-      itemBuilder: (context, index) {
-        return Shimmer.fromColors(
-          baseColor: AppColors.neutral10,
-          highlightColor: AppColors.neutral5,
-          period: const Duration(milliseconds: 1500),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.neutral10,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                height: 12,
-                color: AppColors.neutral10,
-              ),
-              const SizedBox(height: 4),
-              Container(
-                height: 10,
-                width: 50,
-                color: AppColors.neutral10,
-              ),
-            ],
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              tr('search.hint_movie'),
+              style: const TextStyle(color: Colors.white38, fontSize: 14),
+            ),
           ),
+          const Icon(Iconsax.search_normal, color: Colors.white38, size: 20),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryTabs() {
+    return SizedBox(
+      height: 36,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: MovieCategory.values.map((cat) {
+          final selected = cat == _selectedCategory;
+          return GestureDetector(
+            onTap: () {
+              setState(() => _selectedCategory = cat);
+              context.read<MoviesCubit>().loadMoviesByCategory(cat);
+            },
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: selected
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: _kPill,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        tr(cat.localizationKey),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    )
+                  : Center(
+                      child: Text(
+                        tr(cat.localizationKey),
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  // ── featured carousel (changes with selected tab) ─────────────
+
+  Widget _buildFeaturedSection() {
+    return BlocBuilder<MoviesCubit, MoviesState>(
+      builder: (context, state) {
+        return state.maybeWhen(
+          loading: () => _buildHorizontalShimmer(height: 200, width: 134),
+          loaded: (movies, _, __, ___) =>
+              _buildHorizontalCarousel(movies, height: 200),
+          paginationLoading: (movies, _) =>
+              _buildHorizontalCarousel(movies, height: 200),
+          error: (msg) => Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(msg,
+                style: const TextStyle(color: Colors.white54, fontSize: 13)),
+          ),
+          orElse: () => _buildHorizontalShimmer(height: 200, width: 134),
         );
       },
     );
   }
 
-  Widget _buildErrorWidget(String message) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Iconsax.danger,
-            size: 64,
-            color: Colors.red,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            tr('movies.error_loading'),
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.neutral50,
-                ),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () {
-              context.read<MoviesCubit>().loadNowPlayingMovies();
-            },
-            child: Text(tr('movies.retry')),
-          ),
-        ],
+  // ── popular section (always popular movies) ───────────────────
+
+  Widget _buildPopularSection() {
+    return BlocBuilder<PopularMoviesCubit, MoviesState>(
+      builder: (context, state) {
+        return state.maybeWhen(
+          loading: () => _buildHorizontalShimmer(height: 175, width: 117),
+          loaded: (movies, _, __, ___) =>
+              _buildHorizontalCarousel(movies, height: 175),
+          paginationLoading: (movies, _) =>
+              _buildHorizontalCarousel(movies, height: 175),
+          error: (_) => const SizedBox.shrink(),
+          orElse: () => _buildHorizontalShimmer(height: 175, width: 117),
+        );
+      },
+    );
+  }
+
+  // ── shared widgets ─────────────────────────────────────────────
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
 
-  Widget _buildEmptyWidget() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Iconsax.video,
-            size: 64,
-            color: AppColors.neutral30,
+  Widget _buildHorizontalCarousel(
+    List<MovieViewModel> movies, {
+    required double height,
+  }) {
+    if (movies.isEmpty) return const SizedBox.shrink();
+    final visible = movies.take(15).toList();
+    return SizedBox(
+      height: height,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: visible.length,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: _buildPosterCard(visible[index], height: height),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildPosterCard(MovieViewModel movie, {required double height}) {
+    final width = height * 0.67;
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => MovieDetailTabPage(movieId: movie.id),
           ),
-          const SizedBox(height: 16),
-          Text(
-            tr('movies.no_movies_found'),
-            style: Theme.of(context).textTheme.bodyLarge,
+        );
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: movie.posterPath != null
+              ? CachedNetworkImage(
+                  imageUrl: movie.getPosterUrl(size: 'w342')!,
+                  fit: BoxFit.cover,
+                  placeholder: (_, __) => Container(color: _kCardBg),
+                  errorWidget: (_, __, ___) => Container(
+                    color: _kCardBg,
+                    child: const Icon(Iconsax.image,
+                        color: Colors.white24, size: 32),
+                  ),
+                )
+              : Container(
+                  color: _kCardBg,
+                  child: const Icon(Iconsax.image,
+                      color: Colors.white24, size: 32),
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHorizontalShimmer(
+      {required double height, required double width}) {
+    return SizedBox(
+      height: height,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        itemCount: 5,
+        itemBuilder: (context, index) => Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: Shimmer.fromColors(
+            baseColor: _kCardBg,
+            highlightColor: const Color(0xFF2E2B4A),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Container(
+                width: width,
+                height: height,
+                color: _kCardBg,
+              ),
+            ),
           ),
-        ],
+        ),
       ),
     );
   }

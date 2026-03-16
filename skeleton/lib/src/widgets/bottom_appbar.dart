@@ -121,7 +121,7 @@ class VerticalMenu extends StatelessWidget {
     return TextButton(
       onPressed: onSelected,
       style:
-          const ButtonStyle(padding: MaterialStatePropertyAll(EdgeInsets.zero)),
+          const ButtonStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero)),
       child: SizedBox(
           child: Column(
         mainAxisSize: MainAxisSize.min,

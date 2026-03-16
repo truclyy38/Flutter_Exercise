@@ -4,7 +4,6 @@ import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../app_dependency.dart';
-import '../../base/restful/rest_utility.dart';
 import '../../base/services/base_service.dart';
 import '../../common/app_config.dart';
 import '../../common/constants.dart';

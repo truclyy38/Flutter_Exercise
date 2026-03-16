@@ -7,12 +7,17 @@ part 'movie.g.dart';
 class Movie {
   final int id;
   final String? title;
+  @JsonKey(name: 'original_title')
   final String? originalTitle;
   final String? overview;
+  @JsonKey(name: 'poster_path')
   final String? posterPath;
+  @JsonKey(name: 'backdrop_path')
   final String? backdropPath;
   final double popularity;
+  @JsonKey(name: 'vote_count')
   final int? voteCount;
+  @JsonKey(name: 'vote_average')
   final double voteAverage;
   @JsonKey(name: 'release_date')
   final String? releaseDate;

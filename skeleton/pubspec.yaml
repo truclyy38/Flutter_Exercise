@@ -67,6 +67,7 @@ flutter:
     - assets/fonts/
     - assets/config/
     - assets/config/server_dev.json
+    - assets/config/secret.json
     - assets/translations/
     - assets/images/
 

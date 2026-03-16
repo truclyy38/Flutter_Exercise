@@ -27,7 +27,7 @@ Map<String, dynamic> _$BaseModelServiceToJson(BaseModelService instance) =>
 Error _$ErrorFromJson(Map<String, dynamic> json) => Error(
   errorCode: json['errorCode'] as String,
   errorMessage: json['errorMessage'] as String,
-  propertyName: json['propertyName'] as String,
+  propertyName: json['propertyName'] as String,                                                                       
 );
 
 Map<String, dynamic> _$ErrorToJson(Error instance) => <String, dynamic>{
